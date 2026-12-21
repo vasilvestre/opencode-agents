@@ -1,0 +1,46 @@
+{
+  "name": "@vasilvestre/opencode-agents",
+  "version": "0.1.0",
+  "description": "OpenCode v2 plugin that registers a set of Markdown agents and slash commands without the harness.",
+  "keywords": [
+    "opencode",
+    "opencode-plugin",
+    "agents",
+    "commands",
+    "prompts"
+  ],
+  "license": "MIT",
+  "author": {
+    "name": "vasilvestre",
+    "url": "https://github.com/vasilvestre"
+  },
+  "homepage": "https://github.com/vasilvestre/opencode-agents",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/vasilvestre/opencode-agents.git"
+  },
+  "bugs": {
+    "url": "https://github.com/vasilvestre/opencode-agents/issues"
+  },
+  "type": "module",
+  "main": "./index.js",
+  "exports": {
+    ".": "./index.js"
+  },
+  "files": [
+    "index.js",
+    "agents",
+    "commands",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "test": "node --test index.test.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}
