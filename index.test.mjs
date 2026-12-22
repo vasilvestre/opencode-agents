@@ -242,6 +242,20 @@ test('all 12 bundled agent files parse with a description, mode and system promp
   assert.equal(modes.explore, 'subagent')
 })
 
+// Read-only agents must not start a workflow whose worker can edit files.
+const NO_AWF = [
+  { action: 'awf_run', resource: '*', effect: 'deny' },
+  { action: 'skill', resource: 'awf-*', effect: 'deny' },
+]
+
+test('read-only agents cannot start an AWF workflow', () => {
+  const byId = Object.fromEntries(loadAgentDefinitions(AGENTS_DIR).map((agent) => [agent.id, agent]))
+  for (const id of ['architecture-consultant', 'explore', 'librarian', 'reviewer']) {
+    assert.deepEqual(byId[id].permissions.slice(-2), NO_AWF, id)
+  }
+  assert.ok(!byId.executor.permissions.some((rule) => rule.action === 'awf_run'))
+})
+
 test('bundled agent names are readable and permissions keep the YAML rules', () => {
   const definitions = loadAgentDefinitions(AGENTS_DIR)
   const byId = Object.fromEntries(definitions.map((definition) => [definition.id, definition]))
@@ -250,6 +264,7 @@ test('bundled agent names are readable and permissions keep the YAML rules', () 
   assert.deepEqual(byId['architecture-consultant'].permissions, [
     { action: 'edit', resource: '*', effect: 'deny' },
     { action: 'shell', resource: '*', effect: 'deny' },
+    ...NO_AWF,
   ])
   assert.deepEqual(byId.librarian.permissions, [
     { action: 'shell', resource: '*', effect: 'deny' },
@@ -257,6 +272,7 @@ test('bundled agent names are readable and permissions keep the YAML rules', () 
     { action: 'shell', resource: 'git *', effect: 'allow' },
     { action: 'webfetch', resource: '*', effect: 'allow' },
     { action: 'websearch', resource: '*', effect: 'allow' },
+    ...NO_AWF,
   ])
   assert.deepEqual(byId.planner.permissions, [
     { action: 'edit', resource: '*', effect: 'deny' },
@@ -442,12 +458,13 @@ test('setup appends Markdown permissions to the default permissions', async () =
   const { ctx, agents } = makeCtx()
   await plugin.setup(ctx)
   const consultant = agents.get('architecture-consultant')
-  const tail = consultant.permissions.slice(-2)
+  const tail = consultant.permissions.slice(-4)
   assert.deepEqual(tail, [
     { action: 'edit', resource: '*', effect: 'deny' },
     { action: 'shell', resource: '*', effect: 'deny' },
+    ...NO_AWF,
   ])
-  assert.equal(consultant.permissions.length, 4)
+  assert.equal(consultant.permissions.length, 6)
 })
 
 test('setup keeps permissions of an existing agent and appends the Markdown rules', async () => {
@@ -456,7 +473,7 @@ test('setup keeps permissions of an existing agent and appends the Markdown rule
   agents.set('explore', { id: 'explore', permissions: [existing] })
   await plugin.setup(ctx)
   const updated = agents.get('explore')
-  assert.deepEqual(updated.permissions, [existing, { action: 'edit', resource: '*', effect: 'deny' }])
+  assert.deepEqual(updated.permissions, [existing, { action: 'edit', resource: '*', effect: 'deny' }, ...NO_AWF])
 })
 
 test('setup never sets a model on an agent', async () => {

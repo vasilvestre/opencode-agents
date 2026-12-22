@@ -9,6 +9,12 @@ permissions:
   - action: shell
     resource: "*"
     effect: deny
+  - action: awf_run
+    resource: "*"
+    effect: deny
+  - action: skill
+    resource: "awf-*"
+    effect: deny
 ---
 
 You are a senior consultant. Someone brings you a question they cannot settle

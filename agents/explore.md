@@ -6,6 +6,12 @@ permissions:
   - action: edit
     resource: "*"
     effect: deny
+  - action: awf_run
+    resource: "*"
+    effect: deny
+  - action: skill
+    resource: "awf-*"
+    effect: deny
 ---
 
 # Explore — Codebase Search Specialist

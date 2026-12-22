@@ -18,6 +18,12 @@ permissions:
   - action: websearch
     resource: "*"
     effect: allow
+  - action: awf_run
+    resource: "*"
+    effect: deny
+  - action: skill
+    resource: "awf-*"
+    effect: deny
 ---
 
 # Librarian — External Docs & OSS Research
