@@ -1,6 +1,5 @@
 ---
 description: Generate TDD implementation tasks from feature requirements and design
-model: github-copilot/claude-sonnet-4
 ---
 
 # Spec Tasks Generator

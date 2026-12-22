@@ -1,6 +1,5 @@
 ---
-description: Review lasts changes and suggests improvements
-model: github-copilot/claude-sonnet-4
+description: Review the last changes and suggest improvements
 ---
 
 # Code Review

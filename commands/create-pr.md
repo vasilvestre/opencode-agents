@@ -1,6 +1,5 @@
 ---
 description: Create a Github pull request
-model: github-copilot/claude-sonnet-4
 ---
 
 # Create Pull Request

@@ -112,6 +112,12 @@ function commandDefinition(id) {
   return definition
 }
 
+// A command built in memory, so an executeCommand test does not depend on which
+// frontmatter the bundled files happen to carry.
+function syntheticCommand({ agent, model, template = 'Do it' } = {}) {
+  return { id: 'synthetic', description: 'Synthetic', template, agent, model }
+}
+
 test('parseModel splits provider, model and an optional variant', () => {
   assert.deepEqual(parseModel('opencode-go/deepseek-v4.1-flash'), {
     providerID: 'opencode-go',
@@ -265,12 +271,12 @@ test('bundled agent files declare no model', () => {
   }
 })
 
-test('all 7 bundled command files parse with a description and template', () => {
+test('all 6 bundled command files parse with a description and template', () => {
   const definitions = loadCommandDefinitions(COMMANDS_DIR)
-  assert.equal(definitions.length, 7)
+  assert.equal(definitions.length, 6)
   assert.deepEqual(
     definitions.map((definition) => definition.id).sort(),
-    ['create-pr', 'dream', 'init-deep', 'maintain-readme', 'review', 'spec-tasks', 'ultrawork'],
+    ['create-pr', 'init-deep', 'maintain-readme', 'review', 'spec-tasks', 'ultrawork'],
   )
   for (const definition of definitions) {
     assert.ok(definition.description.length > 0, `${definition.id} has a description`)
@@ -278,18 +284,16 @@ test('all 7 bundled command files parse with a description and template', () => 
   }
 })
 
-test('bundled command frontmatter carries agents and models', () => {
+test('no bundled command pins a model, and only ultrawork names an agent', () => {
   const definitions = loadCommandDefinitions(COMMANDS_DIR)
   const byId = Object.fromEntries(definitions.map((definition) => [definition.id, definition]))
-  assert.equal(byId['create-pr'].model, 'github-copilot/claude-sonnet-4')
-  assert.equal(byId.review.model, 'github-copilot/claude-sonnet-4')
-  assert.equal(byId['spec-tasks'].model, 'github-copilot/claude-sonnet-4')
-  assert.equal(byId.dream.agent, 'plan')
-  assert.equal(byId.dream.model, 'opencode/glm-5.3-flash-free')
-  assert.equal(byId['maintain-readme'].agent, 'tools/doc')
+  for (const definition of definitions) {
+    assert.equal(definition.model, undefined, `${definition.id} must not pin a model`)
+  }
   assert.equal(byId.ultrawork.agent, 'orchestrator')
-  assert.equal(byId['init-deep'].agent, undefined)
-  assert.equal(byId['init-deep'].model, undefined)
+  for (const id of ['create-pr', 'init-deep', 'maintain-readme', 'review', 'spec-tasks']) {
+    assert.equal(byId[id].agent, undefined, `${id} must not name an agent`)
+  }
 })
 
 test('loadMarkdownFiles ignores README.md and sorts by file name', () => {
@@ -483,15 +487,14 @@ test('setup limits agents to the listed ids and names', async () => {
   assert.deepEqual([...agents.keys()].sort(), ['explore', 'orchestrator'])
 })
 
-test('setup registers all 7 commands with an execute function', async () => {
+test('setup registers all 6 commands with an execute function', async () => {
   const { ctx, calls } = makeCtx()
   await plugin.setup(ctx)
   assert.equal(calls.commandTransforms, 1)
-  assert.equal(calls.added.length, 7)
+  assert.equal(calls.added.length, 6)
   for (const command of calls.added) assert.equal(typeof command.execute, 'function')
   assert.deepEqual(calls.added.map((command) => command.name).sort(), [
     'create-pr',
-    'dream',
     'init-deep',
     'maintain-readme',
     'review',
@@ -552,7 +555,7 @@ test('executeCommand switches the model from frontmatter and interpolates shell 
   const seen = []
   await executeCommand(
     ctx,
-    commandDefinition('review'),
+    syntheticCommand({ model: 'github-copilot/claude-sonnet-4', template: 'Status:\n!`git status -s`\nDiff:\n!`git diff`\n' }),
     { sessionID: 's3', prompt: { text: '' }, delivery: 'steer' },
     {
       knownAgentIds: bundledAgentIds(),
@@ -575,7 +578,7 @@ test('executeCommand switches the command agent when the agent list contains it'
   const { ctx, calls } = makeCtx({ agentList: ['orchestrator', 'plan'] })
   await executeCommand(
     ctx,
-    commandDefinition('dream'),
+    syntheticCommand({ agent: 'plan', model: 'opencode/glm-5.3-flash-free', template: 'State:\n!`dream-status`\n' }),
     { sessionID: 's4', prompt: { text: '' }, delivery: 'steer' },
     { bundledAgentIds: new Set(), runShell: async () => 'dream state' },
   )
@@ -595,7 +598,7 @@ test('executeCommand reads agent ids from a { data } list and from plain objects
     const { ctx, calls } = makeCtx({ agentList })
     await executeCommand(
       ctx,
-      commandDefinition('maintain-readme'),
+      syntheticCommand({ agent: 'tools/doc', template: 'Log:\n!`git log`\n' }),
       { sessionID: 's5', prompt: { text: '' }, delivery: 'steer' },
       { bundledAgentIds: bundledAgentIds(), runShell: async () => 'log line' },
     )
@@ -608,7 +611,7 @@ test('executeCommand falls back to the current agent when the command agent is u
   const { ctx, calls } = makeCtx({ agentList: { location: {}, data: [{ id: 'orchestrator' }] } })
   await executeCommand(
     ctx,
-    commandDefinition('maintain-readme'),
+    syntheticCommand({ agent: 'tools/doc', template: 'Log:\n!`git log`\n' }),
     { sessionID: 's6', prompt: { text: '' }, delivery: 'steer' },
     { bundledAgentIds: bundledAgentIds(), runShell: async () => 'log line' },
   )
@@ -625,7 +628,7 @@ test('executeCommand falls back when the agent list throws', async () => {
   })
   await executeCommand(
     ctx,
-    commandDefinition('maintain-readme'),
+    syntheticCommand({ agent: 'tools/doc', template: 'Log:\n!`git log`\n' }),
     { sessionID: 's7', prompt: { text: '' }, delivery: 'steer' },
     { bundledAgentIds: bundledAgentIds(), runShell: async () => 'log line' },
   )

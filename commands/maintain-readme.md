@@ -1,6 +1,5 @@
 ---
 description: Create or improve the README
-agent: tools/doc
 ---
 
 # Maintain README

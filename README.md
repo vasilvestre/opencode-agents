@@ -27,7 +27,7 @@ The plugin registers 12 agents:
 | `architecture-consultant` | subagent | Answers design questions, read-only |
 | `multimodal-looker` | subagent | Reads images, PDFs, and diagrams |
 
-It registers 7 commands:
+It registers 6 commands:
 
 | Command | Role |
 | --- | --- |
@@ -36,11 +36,11 @@ It registers 7 commands:
 | `/create-pr` | Opens a pull request with `gh` |
 | `/spec-tasks` | Turns a spec into test-first tasks |
 | `/maintain-readme` | Creates or updates `README.md` |
-| `/dream` | Shows the dream job state |
 | `/ultrawork` | Runs the request through subagents |
 
 Agents never name a model. Each agent inherits the model of its session.
-Commands may name a model in their frontmatter, as three bundled commands do.
+No bundled command pins a model either, so each runs under the session model.
+Only `/ultrawork` names an agent, `orchestrator`, which this package ships.
 
 ## Install
 
@@ -117,8 +117,8 @@ The body is rendered like a built-in Markdown command:
 
 When the `agent` key names an agent that exists, the plugin switches the
 session to it. When the agent does not exist, the command runs with the
-current agent and does not fail. The bundled `/maintain-readme` and `/dream`
-commands rely on this fallback for `tools/doc` and `plan`.
+current agent and does not fail. A command you write can rely on that fallback;
+no bundled command needs it.
 
 ## Independence from the harness
 

@@ -18,7 +18,7 @@ the harness does not mount it by default.
 | `index.js` | Plugin entry point, Markdown readers, template renderer, command executor |
 | `index.test.mjs` | `node:test` suite with mock contexts, no network |
 | `agents/` | 12 agent files copied from `vasilvestre/not-oh-my-opencode` |
-| `commands/` | 7 command files copied from `vasilvestre/not-oh-my-opencode` |
+| `commands/` | 6 command files copied from `vasilvestre/not-oh-my-opencode` |
 | `.github/workflows/ci.yml` | Runs `npm test` on Node 22 |
 | `.github/workflows/release.yml` | Publishes to npm when the version is not on npm yet |
 | `README.md` | Public usage, options, limits |
@@ -48,8 +48,8 @@ the harness does not mount it by default.
   file is broken.
 - **Unknown command agents fall back.** If frontmatter names an agent that is
   not registered and not in `ctx.agent.list()`, send the prompt with the
-  current agent. Do not fail. The bundled `/maintain-readme` names `tools/doc`
-  and `/dream` names `plan`.
+  current agent. Do not fail. No bundled command needs the fallback: only
+  `/ultrawork` names an agent, and it is `orchestrator`, shipped here.
 - **Check agent availability tolerantly.** `ctx.agent.list()` returns
   `{ location, data: [...] }` in OpenCode v2.6.3. Tests also accept a plain
   array and a list that throws. Bundled agent ids always count as known when
