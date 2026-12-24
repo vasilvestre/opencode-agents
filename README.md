@@ -4,6 +4,8 @@ Install a set of OpenCode v2 agents and slash commands as one plugin. The
 package ships the Markdown definitions and registers them at load, so you do
 not need to copy files into your config directory.
 
+This project is not built by the OpenCode team and is not affiliated with it in any way.
+
 It has no runtime dependencies and does not require
 `@vasilvestre/opencode-harness`. Install it alone, or skip it if you use the
 harness.
