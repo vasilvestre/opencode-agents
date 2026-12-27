@@ -6,6 +6,8 @@ not need to copy files into your config directory.
 
 This project is not built by the OpenCode team and is not affiliated with it in any way.
 
+Only OpenCode v2 is supported. OpenCode v1 is not.
+
 It has no runtime dependencies and does not require
 `@vasilvestre/opencode-harness`. Install it alone, or skip it if you use the
 harness.
